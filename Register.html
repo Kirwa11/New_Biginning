@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NEW BIGINNINGS CONCERT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="brand">
+        <img id="logo" src="logo/The%20Sound%20Of%20Praise.png" alt="Sound of Praise logo" class="logo" />
+        <div id="logoFallback" class="logo-fallback" aria-hidden="true">SoP</div>
+    </div>
+    <h2>NEW BIGINNINGS CONCERT</h2>
+    <form id="registrationForm">
+        <div class="form-group">
+            <label>Your Name:</label>
+            <input type="text" id="name" required>
+            <div id="nameError" class="error"></div>
+        </div>
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" id="email" required>
+            <div id="emailError" class="error"></div>
+        </div>
+        <div class="form-group">
+            <label>Phone:</label>
+            <input type="tel" id="phone" required>
+            <div id="phoneError" class="error"></div>
+        </div>
+        <div class="form-group">
+            <label>ID Number:</label>
+            <input type="text" id="idNumber" required>
+            <div id="idError" class="error"></div>
+        </div>
+        <div class="form-group">
+            <label>What are you excited to start?</label>
+            <textarea id="excitedAbout" required></textarea>
+            <div id="excitedError" class="error"></div>
+        </div>
+        <div class="form-group">
+            <label>How did you hear about the event?</label>
+            <select id="heardFrom" required>
+                <option value="">Select...</option>
+                <option value="social">Social Media</option>
+                <option value="friend">Friend</option>
+                <option value="email">Email</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+        <button type="submit">Submit</button>
+    </form>
+    <div id="successMessage">Thanks! Your registration has been received.</div>
+
+    <script>
+      (function(){
+        var img = document.getElementById('logo');
+        var fb = document.getElementById('logoFallback');
+        function showFallback(){ if(fb){ fb.style.display='flex'; } if(img){ img.style.display='none'; } }
+        function hideFallback(){ if(fb){ fb.style.display='none'; } if(img){ img.style.display='block'; } }
+        if(!img) return;
+        if(!img.complete){
+          img.addEventListener('error', showFallback);
+          img.addEventListener('load', hideFallback);
+        } else if(img.naturalWidth === 0){
+          showFallback();
+        } else {
+          hideFallback();
+        }
+      })();
+    </script>
+
+    <!-- Firebase + Firestore (client-side) -->
+    <script type="module">
+      // Modular SDK via CDN
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+      import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+      // Your Firebase config (from logo/Firebase.html)
+      const firebaseConfig = {
+        apiKey: "AIzaSyBF7fakXt3hnGptebZCPcvdTC0--11sli0",
+        authDomain: "new-biginnings.firebaseapp.com",
+        projectId: "new-biginnings",
+        storageBucket: "new-biginnings.firebasestorage.app",
+        messagingSenderId: "282182923000",
+        appId: "1:282182923000:web:241f5c711809c879a9010d"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // Hook form submit to Firestore with validation + success banner
+      const form = document.getElementById('registrationForm');
+      const success = document.getElementById('successMessage');
+
+      function setError(id, msg){ const el = document.getElementById(id); if(el) el.textContent = msg || ''; }
+      function clearErrors(){
+        setError('nameError');
+        setError('emailError');
+        setError('phoneError');
+        setError('idError');
+        setError('excitedError');
+      }
+      function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+      function validPhone(v){ return /^[0-9+\-()\s]{7,20}$/.test(v); }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+        success && (success.style.display = 'none');
+
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const idNumber = document.getElementById('idNumber').value.trim();
+        const excitedAbout = document.getElementById('excitedAbout').value.trim();
+        const heardFrom = document.getElementById('heardFrom').value;
+
+        let ok = true;
+        if (!name){ setError('nameError','Name is required'); ok = false; }
+        if (!email){ setError('emailError','Email is required'); ok = false; }
+        else if(!validEmail(email)){ setError('emailError','Enter a valid email'); ok = false; }
+        if (!phone){ setError('phoneError','Phone is required'); ok = false; }
+        else if(!validPhone(phone)){ setError('phoneError','Enter a valid phone'); ok = false; }
+        if (!idNumber){ setError('idError','ID number is required'); ok = false; }
+        if (!excitedAbout){ setError('excitedError','Please tell us what you are excited to start'); ok = false; }
+        if (!heardFrom){ ok = false; }
+
+        if(!ok) return;
+
+        const payload = { name, email, phone, idNumber, excitedAbout, heardFrom, createdAt: serverTimestamp() };
+        try {
+          await addDoc(collection(db, 'registrations'), payload);
+          form.reset();
+          success && (success.style.display = 'block');
+          // Auto-hide after 5s
+          setTimeout(()=>{ if(success) success.style.display='none'; }, 5000);
+        } catch (err) {
+          console.error('Firestore error:', err);
+          alert('Submission failed: ' + err.message);
+        }
+      });
+    </script>
+</body>
+</html>

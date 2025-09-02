@@ -1,0 +1,228 @@
+/* Design tokens */
+:root{
+  --bg-grad: linear-gradient(135deg,#0f172a 0%,#1e293b 40%,#0ea5e9 100%);
+  --card-bg: rgba(255,255,255,0.08);
+  --card-border: rgba(255,255,255,0.15);
+  --text: #e5e7eb;
+  --muted: #b6c2cf;
+  --accent: #22d3ee;
+  --accent-2: #0ea5e9;
+  --error: #f87171;
+  --success: #34d399;
+  --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --transition: 180ms ease;
+}
+
+*{ box-sizing:border-box }
+
+html{ height:auto }
+
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  color: var(--text);
+  background: var(--bg-grad) fixed;
+  display:flex;
+  flex-direction: column; /* stack title above form */
+  align-items:center;
+  justify-content:flex-start; /* start at top so page can scroll naturally */
+  min-height: 100vh; /* allow content taller than viewport to scroll */
+  overflow-y: auto;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+/* Logo */
+.logo{
+  width: min(180px, 40vw);
+  max-width: 220px;
+  aspect-ratio: 1 / 1; /* keep it perfectly circular */
+  object-fit: cover;   /* crop to circle if source isn't square */
+  display:block;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35));
+  border-radius: 50%;
+}
+
+/* Brand wrapper and fallback */
+.brand{
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.logo-fallback{
+  display: none; /* shown via JS if image missing */
+  width: min(180px, 40vw);
+  max-width: 220px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(70% 70% at 30% 30%, rgba(255,255,255,0.18), rgba(255,255,255,0.05)) ,
+              linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #111827;
+  font-weight: 800;
+  font-size: clamp(20px, 8vw, 34px);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+}
+
+/* Card container */
+#registrationForm{
+  width: 100%;
+  max-width: 560px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  animation: rise 420ms ease-out;
+}
+
+@keyframes rise{
+  from{ transform: translateY(8px); opacity: 0 }
+  to{ transform: translateY(0); opacity: 1 }
+}
+
+/* Heading */
+h2{
+  margin: 0 0 18px;
+  font-size: clamp(22px, 2.5vw, 28px);
+  letter-spacing: 0.3px;
+  display:flex;
+  align-items:center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 560px; /* align with form width */
+}
+
+h2::after{
+  display: none;
+}
+
+/* Form layout */
+.form-group{ margin-bottom: 16px; }
+
+label{
+  display:block;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+/* Fields */
+input, textarea, select{
+  width:100%;
+  color: var(--text);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 16px; /* prevent iOS zoom-on-focus */
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition), transform var(--transition);
+}
+
+textarea{ min-height: 100px; resize: vertical }
+
+input::placeholder, textarea::placeholder{ color: #8aa0b5; }
+
+input:hover, textarea:hover, select:hover{ background: rgba(255,255,255,0.09); }
+
+input:focus, textarea:focus, select:focus{
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(34,211,238,0.15);
+  transform: translateY(-1px);
+}
+
+/* Error text */
+.error{
+  color: var(--error);
+  font-size: 12px;
+  margin-top: 6px;
+  min-height: 16px;
+}
+
+/* Button */
+button{
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 999px;
+  color: #0b1220;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(14,165,233,0.35);
+  transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+  margin-top: 6px;
+}
+
+button:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(14,165,233,0.45);
+}
+
+button:active{
+  transform: translateY(0);
+  filter: brightness(0.95);
+}
+
+/* Helper: success message (if you show one) */
+#successMessage{
+  display:none;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: rgba(52,211,153,0.12);
+  border: 1px solid rgba(52,211,153,0.35);
+  color: #d1fae5;
+  border-radius: var(--radius-sm);
+}
+
+/* Select styling improvements */
+select{
+  appearance:none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text) 50%),
+    linear-gradient(135deg, var(--text) 50%, transparent 50%),
+    linear-gradient(to right, transparent, transparent);
+  background-position:
+    calc(100% - 21px) calc(1.1em),
+    calc(100% - 16px) calc(1.1em),
+    calc(100% - 2.5em) 0.4em;
+  background-size: 6px 6px, 6px 6px, 1px 1.5em;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+}
+
+/* Responsive */
+@media (max-width: 420px){
+  #registrationForm{ padding: 22px }
+  button{ padding: 11px 14px }
+}
+
+/* Extra small phones */
+@media (max-width: 360px){
+  #registrationForm{ padding: 18px }
+  .form-group{ margin-bottom: 12px }
+  button{ padding: 10px 12px }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

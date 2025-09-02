@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Registrations collection
+    match /registrations/{docId} {
+      // Anyone can read (optional). Change to 'false' for private data.
+      allow read: if true;
+
+      // Create documents only with strict validation
+      allow create: if
+        // Optional: time-bounded submissions (adjust or remove)
+        request.time < timestamp.date(2026, 1, 1) &&
+
+        // Required fields must exist
+        request.resource.data.keys().hasAll([
+          'name','email','phone','idNumber','excitedAbout','heardFrom','createdAt'
+        ]) &&
+
+        // Field validations
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120 &&
+
+        request.resource.data.email is string &&
+        request.resource.data.email.size() > 5 && request.resource.data.email.size() <= 200 &&
+        request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+
+        request.resource.data.phone is string &&
+        request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 25 &&
+        request.resource.data.phone.matches('^[0-9+\\-()\\s]{7,25}$') &&
+
+        request.resource.data.idNumber is string &&
+        request.resource.data.idNumber.size() > 0 && request.resource.data.idNumber.size() <= 60 &&
+
+        request.resource.data.excitedAbout is string &&
+        request.resource.data.excitedAbout.size() > 0 && request.resource.data.excitedAbout.size() <= 1000 &&
+
+        request.resource.data.heardFrom is string &&
+        request.resource.data.heardFrom.size() > 0 && request.resource.data.heardFrom.size() <= 60 &&
+
+        request.resource.data.createdAt is timestamp;
+
+      // Block updates/deletes by default (optional)
+      allow update, delete: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
